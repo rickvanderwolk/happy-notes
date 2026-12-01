@@ -184,6 +184,11 @@
   gap: $space-2;
   height: 8.75rem;
   padding: $space-4 0;
+  position: relative;
+  // Room the counts and labels take above and below the bars, so the average line
+  // can be placed on the same scale as the bars.
+  --count-room: calc(#{$font-size-xs} * #{$line-height-base} + #{$space-1});
+  --label-room: calc(#{$font-size-xs} * 1.2 + #{$space-2});
   @include plain;
 
   .stat-chart-col {
@@ -197,6 +202,7 @@
 
   .stat-chart-count {
     font-size: $font-size-xs;
+    line-height: $line-height-base;
     font-weight: $font-weight-semibold;
     color: $text-secondary;
     margin-bottom: $space-1;
@@ -229,10 +235,31 @@
   }
 }
 
+// The average, as a dashed line across the bars. The number itself is in the note above
+// the chart, so the line carries no label.
+.stat-chart-avg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(#{$space-4} + var(--count-room));
+  bottom: calc(#{$space-4} + var(--label-room));
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--avg);
+    border-top: 1.5px dashed alpha($text-primary, 0.55);
+  }
+}
+
 // Dense variant: many bars (e.g. 30 days). Drop the per-bar number and tighten
 // the spacing so it stays within the screen on mobile.
 .stat-chart--dense {
   gap: 2px;
+  --count-room: 0px;
 
   .stat-chart-count {
     display: none;
@@ -328,6 +355,7 @@
 @container (max-width: 18em) {
   .stat-chart {
     gap: 2px;
+    --label-room: calc(0.6rem * 1.2 + #{$space-2});
 
     // Still grows with the text size, just a step below it so labels stay apart.
     .stat-chart-label {
@@ -338,6 +366,8 @@
 
   // Charts with many bars drop the per-bar numbers and keep every third label.
   .stat-chart:has(.stat-chart-col:nth-child(8)) {
+    --count-room: 0px;
+
     .stat-chart-count {
       display: none;
     }

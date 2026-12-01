@@ -24,7 +24,7 @@ final class InsightsController extends Controller
         $noteCount = Note::query()->count();
         $lastChange = Note::query()->max('updated_at') ?? 'never';
 
-        $cacheKey = 'insights:v8:' . Auth::id() . ':' . sha1($noteCount . '|' . $lastChange . '|' . $timezone);
+        $cacheKey = 'insights:v9:' . Auth::id() . ':' . sha1($noteCount . '|' . $lastChange . '|' . $timezone);
 
         $data = Cache::remember($cacheKey, now()->addDay(), fn (): array => $this->buildInsights($timezone));
 
@@ -217,41 +217,26 @@ final class InsightsController extends Controller
             ];
         }
 
+        // Bars from before the first note do not count towards the average, and neither
+        // does the running week or month: it is not over yet and would drag the line down.
+        $firstNote = Carbon::parse($timestamps->min(), $timezone);
+        $daysSinceFirst = (int) round(abs(
+            $firstNote->copy()->startOfDay()->diffInDays($now->copy()->startOfDay())
+        )) + 1;
+        $weeksSinceFirst = (int) round(abs(
+            $firstNote->copy()->startOfWeek()->diffInWeeks($now->copy()->startOfWeek())
+        )) + 1;
+
         $trends = [
-            'all' => [
-                'title' => 'Notes per month',
-                'list' => $months,
-                'max' => max(collect($months)->max('count'), 1),
-                'dense' => $denseMonths,
-            ],
-            'quarter' => [
-                'title' => 'Notes per week',
-                'list' => $weeks,
-                'max' => max(collect($weeks)->max('count'), 1),
-                'dense' => false,
-            ],
-            'month' => [
-                'title' => 'Notes per day',
-                'list' => $days,
-                'max' => max(collect($days)->max('count'), 1),
-                'dense' => true,
-            ],
+            'all' => $this->buildTrend('Notes per month', 'month', $months, $denseMonths, count($months), true),
+            'quarter' => $this->buildTrend('Notes per week', 'week', $weeks, false, $weeksSinceFirst, true),
+            'month' => $this->buildTrend('Notes per day', 'day', $days, true, $daysSinceFirst, false),
         ];
 
         // --- Lifetime headline values. ---
-        $daysSinceFirst = (int) round(abs(
-            Carbon::parse($timestamps->min(), $timezone)->startOfDay()->diffInDays($now->copy()->startOfDay())
-        )) + 1;
         $uniqueEmojis = count($emCounts['all']);
         $totalEmojis = $emTags['all'];
-        $notingSince = Carbon::parse($timestamps->min(), $timezone)->format('M Y');
-
-        // Days in each window, capped by account age, for the per-period pace.
-        $windowDays = [
-            'all' => max(1, $daysSinceFirst),
-            'quarter' => max(1, min($daysSinceFirst, (int) round($now->copy()->subMonths(3)->diffInDays($now)))),
-            'month' => max(1, min($daysSinceFirst, 30)),
-        ];
+        $notingSince = $firstNote->format('M Y');
 
         $labels = ['all' => 'All time', 'quarter' => '3 months', 'month' => '30 days'];
         $periods = [];
@@ -261,7 +246,6 @@ final class InsightsController extends Controller
                 'label' => $labels[$k],
                 'hasData' => $notes[$k] > 0,
                 'notes' => $notes[$k],
-                'avgPerDay' => round($notes[$k] / $windowDays[$k], 1),
                 'avgEmojisPerNote' => $notes[$k] > 0 ? round($emTags[$k] / $notes[$k], 1) : 0,
                 'totalEmojis' => $emTags[$k],
                 'trend' => $trends[$k],
@@ -288,8 +272,49 @@ final class InsightsController extends Controller
     }
 
     /**
+     * A trend chart with its average: the mean of the bars since the first note, shown as
+     * a number above the chart and as a line across it.
+     *
+     * @param  list<array{label:string,count:int}>  $list
+     * @param  int  $active  number of bars, counted from the end, since the first note
+     * @param  bool  $skipRunning  leave the last bar (the running period) out of the average
+     * @return array{title:string,unit:string,list:list<array{label:string,count:int}>,max:int,dense:bool,avg:float,avgLine:float}
+     */
+    private function buildTrend(string $title, string $unit, array $list, bool $dense, int $active, bool $skipRunning): array
+    {
+        $counts = array_column($list, 'count');
+        $max = max([1, ...$counts]);
+
+        $bars = array_slice($counts, -max(1, $active));
+        if ($skipRunning && count($bars) > 1) {
+            array_pop($bars);
+        }
+        $avg = array_sum($bars) / count($bars);
+
+        return [
+            'title' => $title,
+            'unit' => $unit,
+            'list' => $list,
+            'max' => $max,
+            'dense' => $dense,
+            'avg' => round($avg, 1),
+            'avgLine' => $this->averageLine($bars, $max),
+        ];
+    }
+
+    /**
+     * Height of the average line, as a percentage of the tallest bar.
+     *
+     * @param  array<int,int>  $counts
+     */
+    private function averageLine(array $counts, int $max): float
+    {
+        return round(min(array_sum($counts) / count($counts) / $max, 1) * 100, 1);
+    }
+
+    /**
      * @param  array<int,int>  $totals  weekday-iso (1-7) => count
-     * @return array{list:list<array{label:string,count:int}>,max:int}
+     * @return array{list:list<array{label:string,count:int}>,max:int,avgLine:float}
      */
     private function buildWeekdayChart(array $totals): array
     {
@@ -300,12 +325,14 @@ final class InsightsController extends Controller
             $list[] = ['label' => $label, 'count' => $totals[$iso]];
         }
 
-        return ['list' => $list, 'max' => max([1, ...$totals])];
+        $max = max([1, ...$totals]);
+
+        return ['list' => $list, 'max' => $max, 'avgLine' => $this->averageLine($totals, $max)];
     }
 
     /**
      * @param  array<int,int>  $counts  daypart-bucket (0-3) => count
-     * @return array{list:list<array{label:string,count:int}>,max:int}
+     * @return array{list:list<array{label:string,count:int}>,max:int,avgLine:float}
      */
     private function buildDaypartChart(array $counts): array
     {
@@ -316,7 +343,9 @@ final class InsightsController extends Controller
             $list[] = ['label' => $label, 'count' => $counts[$i]];
         }
 
-        return ['list' => $list, 'max' => max([1, ...$counts])];
+        $max = max([1, ...$counts]);
+
+        return ['list' => $list, 'max' => $max, 'avgLine' => $this->averageLine($counts, $max)];
     }
 
     /**

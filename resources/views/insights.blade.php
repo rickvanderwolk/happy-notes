@@ -62,7 +62,7 @@
                         @else
                             <p class="stat-note-strong">{{ $p['notes'] }} notes</p>
                             <p class="stat-note-sub">
-                                ≈ {{ $p['avgPerDay'] }} notes per day
+                                ≈ {{ $p['trend']['avg'] }} notes per {{ $p['trend']['unit'] }}
                                 @if ($p['totalEmojis'] > 0) · ≈ {{ $p['avgEmojisPerNote'] }} emojis per note @endif
                             </p>
 
@@ -78,6 +78,7 @@
                                         <div class="stat-chart-label">{{ $bar['label'] }}</div>
                                     </div>
                                 @endforeach
+                                <div class="stat-chart-avg" style="--avg: {{ $p['trend']['avgLine'] }}%" aria-hidden="true"></div>
                             </div>
 
                             {{-- Day of the week --}}
@@ -92,6 +93,7 @@
                                         <div class="stat-chart-label">{{ $weekday['label'] }}</div>
                                     </div>
                                 @endforeach
+                                <div class="stat-chart-avg" style="--avg: {{ $p['weekdays']['avgLine'] }}%" aria-hidden="true"></div>
                             </div>
 
                             {{-- Time of day --}}
@@ -106,6 +108,7 @@
                                         <div class="stat-chart-label">{{ $part['label'] }}</div>
                                     </div>
                                 @endforeach
+                                <div class="stat-chart-avg" style="--avg: {{ $p['dayparts']['avgLine'] }}%" aria-hidden="true"></div>
                             </div>
 
                             {{-- Top emojis --}}

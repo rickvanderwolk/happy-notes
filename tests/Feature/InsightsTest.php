@@ -133,4 +133,47 @@ class InsightsTest extends TestCase
 
         $this->assertSame('vs the year before', $this->period('quarter')['shiftNote']);
     }
+
+    public function test_the_daily_average_only_counts_the_days_since_the_first_note(): void
+    {
+        $this->travelTo(now()->parse('2026-01-15 12:00:00'));
+
+        $this->createNotes(6, ['🌈'], 9);
+        $this->createNotes(4, ['🌈'], 0);
+
+        $trend = $this->period('month')['trend'];
+
+        // 10 notes over the 10 days since the first one, not over all 30 bars.
+        $this->assertSame('day', $trend['unit']);
+        $this->assertSame(1.0, $trend['avg']);
+        $this->assertSame(round(1 / 6 * 100, 1), $trend['avgLine']);
+    }
+
+    public function test_the_weekly_average_leaves_out_the_running_week(): void
+    {
+        // A Thursday, so the running week has barely started.
+        $this->travelTo(now()->parse('2026-01-15 12:00:00'));
+
+        $this->createNotes(6, ['🌈'], 14);
+        $this->createNotes(2, ['🌈'], 7);
+        $this->createNotes(20, ['🌈'], 0);
+
+        $trend = $this->period('quarter')['trend'];
+
+        $this->assertSame('week', $trend['unit']);
+        $this->assertSame(4.0, $trend['avg']);
+    }
+
+    public function test_weekdays_and_dayparts_have_an_average_line(): void
+    {
+        $this->travelTo(now()->parse('2026-01-15 12:00:00'));
+
+        $this->createNotes(7, ['🌈'], 0);
+
+        $period = $this->period('month');
+
+        // 7 notes on one weekday and in one daypart: an average of 1 and 1.75 against a top of 7.
+        $this->assertSame(round(1 / 7 * 100, 1), $period['weekdays']['avgLine']);
+        $this->assertSame(25.0, $period['dayparts']['avgLine']);
+    }
 }
