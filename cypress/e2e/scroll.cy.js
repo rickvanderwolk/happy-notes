@@ -23,6 +23,13 @@ const shouldBeAroundTheMiddle = (selector) => {
     });
 };
 
+// The page scrolls smoothly, so a scroll is only over once the window has arrived. Measuring
+// or tapping before that happens while the list is still moving.
+const scrollDownTo = (y) => {
+    cy.scrollTo(0, y);
+    cy.window().its('scrollY').should('be.closeTo', y, 1);
+};
+
 // A note well within the screen, the kind you would actually tap
 const visibleNote = () => cy.get('[data-cy="note-list-item"]').then(($notes) => {
     const height = $notes[0].ownerDocument.defaultView.innerHeight;
@@ -41,7 +48,7 @@ describe('Returning to the list', () => {
     });
 
     it('is as you left it after closing a note', () => {
-        cy.scrollTo(0, 400);
+        scrollDownTo(400);
         visibleNote().then(($note) => {
             const id = $note.attr('id');
             const top = $note[0].getBoundingClientRect().top;
@@ -78,7 +85,7 @@ describe('Returning to the list', () => {
     });
 
     it('is as you left it after leaving a note with Escape', () => {
-        cy.scrollTo(0, 400);
+        scrollDownTo(400);
         visibleNote().then(($note) => {
             const id = $note.attr('id');
             const top = $note[0].getBoundingClientRect().top;
