@@ -26,3 +26,10 @@ Cypress.Commands.add('selectFirstSelectableEmoji', () => {
             return cy.wrap(emojiText);
         });
 });
+
+Cypress.Commands.add('waitForEditorHoverBindings', () => {
+    cy.get('[data-cy="note-body"] [contenteditable="true"]').should('exist');
+    cy.window().then((win) => new Cypress.Promise((resolve) => {
+        win.requestIdleCallback(() => resolve(), { timeout: 3000 });
+    }));
+});

@@ -127,6 +127,7 @@ describe("Notes Tests", () => {
         cy.get('[data-cy="save-new-note"]').click();
         cy.contains('[data-cy="note-list-item"]', title).click();
 
+        cy.waitForEditorHoverBindings();
         cy.get('[data-cy="note-body"] [contenteditable="true"]').first().click();
         cy.get('.ce-toolbar__plus').click();
         cy.contains('.ce-popover-item', 'Unordered List').click();
@@ -152,6 +153,7 @@ describe("Notes Tests", () => {
         cy.get('[data-cy="save-new-note"]').click();
         cy.contains('[data-cy="note-list-item"]', title).click();
 
+        cy.waitForEditorHoverBindings();
         cy.get('[data-cy="note-body"] [contenteditable="true"]').first().click();
         cy.get('.ce-toolbar__plus').click();
         cy.contains('.ce-popover-item', 'Ordered List').click();
