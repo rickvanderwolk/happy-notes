@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ViewerTimezone;
 use App\Models\Note;
 use Carbon\Carbon;
 use DateTimeImmutable;
@@ -15,7 +16,7 @@ final class InsightsController extends Controller
 {
     public function index(Request $request): \Illuminate\View\View|\Illuminate\Contracts\View\View
     {
-        $timezone = $this->timezone($request);
+        $timezone = ViewerTimezone::fromRequest($request);
 
         // Fingerprint the user's notes with two aggregates that the (user_id, updated_at)
         // index already covers. Any note that is added, changed or removed moves the key,
@@ -29,25 +30,6 @@ final class InsightsController extends Controller
         $data = Cache::remember($cacheKey, now()->addDay(), fn (): array => $this->buildInsights($timezone));
 
         return view('insights', $data);
-    }
-
-    /**
-     * The browser reports its timezone in the tz cookie (set in app.js); without a valid
-     * one the figures fall back to the app timezone.
-     */
-    private function timezone(Request $request): string
-    {
-        $timezone = $request->cookie('tz');
-
-        if (! is_string($timezone) || preg_match('/^[A-Za-z0-9_+\-\/]{1,64}$/', $timezone) !== 1) {
-            return (string) config('app.timezone');
-        }
-
-        try {
-            return (new DateTimeZone($timezone))->getName();
-        } catch (\Exception) {
-            return (string) config('app.timezone');
-        }
     }
 
     /**
