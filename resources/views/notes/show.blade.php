@@ -79,6 +79,33 @@
                         @vite('resources/js/editor.js')
                     </form>
                 </div>
+
+                @if($dates['created'])
+                    <details
+                        class="note-dates"
+                        data-cy="note-dates"
+                        x-data="{ edited: @js($dates['edited']) }"
+                        @note-saved.window="edited = $event.detail.edited ?? edited"
+                    >
+                        <summary>
+                            <span>Created <time datetime="{{ $dates['created']['iso'] }}">{{ $dates['created']['label'] }}</time></span><span
+                                data-cy="note-dates-edited"
+                                x-show="edited"
+                                @style(['display: none' => !$dates['edited']])
+                            > · edited <time :datetime="edited?.iso" datetime="{{ $dates['edited']['iso'] ?? '' }}" x-text="edited?.label">{{ $dates['edited']['label'] ?? '' }}</time></span>
+                        </summary>
+                        <dl>
+                            <div>
+                                <dt>Created</dt>
+                                <dd>{{ $dates['created']['full'] }}</dd>
+                            </div>
+                            <div x-show="edited" @style(['display: none' => !$dates['edited']])>
+                                <dt>Edited</dt>
+                                <dd x-text="edited?.full">{{ $dates['edited']['full'] ?? '' }}</dd>
+                            </div>
+                        </dl>
+                    </details>
+                @endif
             </div>
         @endif
     </div>

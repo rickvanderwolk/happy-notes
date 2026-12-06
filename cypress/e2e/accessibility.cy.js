@@ -7,6 +7,7 @@ const guestPages = ['/', '/login', '/register', '/forgot-password'];
 const userPages = [
     '/notes',
     '/notes/new',
+    `/notes/${Cypress.expose('users').user1.notes.first_note.uuid}`,
     '/filter',
     '/filter/exclude',
     '/filter/search',

@@ -174,6 +174,16 @@ describe("Notes Tests", () => {
         copiedText().should('eq', '- [x] done\n- [ ] todo');
     });
 
+    it("Shows when a note was created, with the exact time on request", () => {
+        const user = Cypress.expose("users").user1;
+        cy.visit(`/notes/${user.notes.first_note.uuid}`);
+        cy.get('[data-cy="note-dates"] summary').should("contain.text", "Created").as("summary");
+        cy.get('[data-cy="note-dates"]').should("not.have.attr", "open");
+        cy.get("@summary").click();
+        cy.get('[data-cy="note-dates"]').should("have.attr", "open");
+        cy.get('[data-cy="note-dates"] dl').should("be.visible").and("contain.text", "Created");
+    });
+
     // Deletes a note it made itself, so the seeded notes other specs rely on stay put
     // whatever order the specs run in.
     it("Delete note", () => {

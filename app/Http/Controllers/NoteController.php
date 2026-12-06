@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Helpers\CelebrationHelper;
 use App\Helpers\EmojiHelper;
+use App\Helpers\NoteDates;
 use App\Helpers\ProgressHelper;
+use App\Helpers\ViewerTimezone;
 use App\Models\Note;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -183,10 +185,12 @@ final class NoteController extends Controller
         return [$seed, $offset, $prime, $seed, $offset, $prime, $prime];
     }
 
-    public function show(Note $note): \Illuminate\View\View|\Illuminate\Contracts\View\View
+    public function show(Request $request, Note $note): \Illuminate\View\View|\Illuminate\Contracts\View\View
     {
         $note->body = $note->body === null ? null : json_decode($note->body, true);
-        return view('notes.show', compact('note'));
+        $dates = NoteDates::for($note, ViewerTimezone::fromRequest($request));
+
+        return view('notes.show', compact('note', 'dates'));
     }
 
     public function create(): \Illuminate\View\View|\Illuminate\Contracts\View\View
@@ -353,7 +357,10 @@ final class NoteController extends Controller
         // the whole note page on every keystroke pause, only to throw it away. The progress
         // goes along so the editor can update the progress bar without a second request.
         if ($request->expectsJson()) {
-            return response()->json(['progress' => $note->progress]);
+            return response()->json([
+                'progress' => $note->progress,
+                'edited' => NoteDates::for($note, ViewerTimezone::fromRequest($request))['edited'],
+            ]);
         }
 
         return redirect()->route('note.show', ['note' => $note->uuid]);

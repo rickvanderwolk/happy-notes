@@ -139,6 +139,9 @@ const buildEditor = (container, placeholder) => {
                     window.dispatchEvent(new CustomEvent('note-progress-updated', {
                         detail: { progress: data.progress }
                     }))
+                    window.dispatchEvent(new CustomEvent('note-saved', {
+                        detail: { edited: data.edited }
+                    }))
                 })
         })
     }

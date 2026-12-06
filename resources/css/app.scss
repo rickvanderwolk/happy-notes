@@ -247,6 +247,46 @@ p {
     }
 }
 
+.note-dates {
+    padding: 0 $space-3;
+    margin-top: $space-4;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+
+    summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        min-height: 2.75rem;
+        white-space: pre-wrap;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    dl {
+        margin: 0 0 $space-4;
+    }
+
+    dl > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 $space-2;
+    }
+
+    dt {
+        min-width: 4.5rem;
+        font-weight: $font-weight-semibold;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
 // Ensure editor body headings are smaller than note title
 #editorjs {
     padding: 0 $space-3;
