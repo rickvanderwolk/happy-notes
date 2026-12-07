@@ -58,9 +58,6 @@ Route::middleware($defaultAppMiddlewares)->group(function () {
         return view('about');
     })->name('about.show');
 
-    Route::get('/dashboard', function () {
-        return redirect(route('notes.show'));
-    })->name('dashboard');
     Route::get('/notes', [NoteController::class, 'index'])->name('notes.show');
     Route::post('/notes', [NoteController::class, 'store'])->name('note.store');
     Route::get('/notes/new', [NoteController::class, 'create'])->name('note.create');
