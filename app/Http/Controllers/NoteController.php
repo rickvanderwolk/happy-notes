@@ -230,8 +230,6 @@ final class NoteController extends Controller
         // A new note belongs at the top of the list, which a shuffled list would hide
         $this->stopShuffling($user);
 
-        // Straight to the list rather than via 'dashboard': that redirects again, and the
-        // flashed celebration would be gone before the list renders.
         return redirect()->route('notes.show');
     }
 
@@ -250,7 +248,7 @@ final class NoteController extends Controller
     public function destroy(Note $note): \Illuminate\Http\RedirectResponse
     {
         $note->delete();
-        return redirect()->route('dashboard');
+        return redirect()->route('notes.show');
     }
 
     public function formTitle(Note $note): \Illuminate\View\View|\Illuminate\Contracts\View\View

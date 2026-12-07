@@ -55,12 +55,6 @@
                 </div>
 
                 <div class="col-12">
-                    <div id="toc-container" style="display: none;">
-                        <ul id="toc"></ul>
-                    </div>
-                </div>
-
-                <div class="col-12">
                     <form id="postForm" action="{{ route('note.body.store', ['note' => $note->uuid]) }}" method="POST">
                         @csrf
                         <input type="hidden" id="body" name="body">

@@ -9,7 +9,6 @@ $primary: var(--hn-yellow);
 $primary-dark: var(--hn-yellow-strong);
 $primary-light: var(--hn-yellow-soft);
 $secondary: #FFAA33;
-$secondary-dark: #FF9800;
 $on-primary: var(--hn-on-yellow);
 
 $background: var(--hn-bg);
@@ -35,24 +34,17 @@ $float-shadow: var(--hn-float-shadow);
 $border-input: $line-strong;
 
 $success: var(--hn-green);
-$success-dark: var(--hn-green);
 // Text in red follows the theme; filled red buttons keep white text, so their fill is fixed
 $danger: var(--hn-danger);
 $danger-fill: #D32F2F;
 $danger-dark: #B71C1C;
-$warning: #FFA726;
-$info: #29B6F6;
 
 // Kept so older dark mode rules keep working; the tokens already switch on their own.
 $dark-bg: $background;
-$dark-bg-alt: $background-alt;
 $dark-surface: $surface;
-$dark-surface-hover: $surface-hover;
 $dark-text: $text-primary;
 $dark-text-secondary: $text-secondary;
 $dark-border: $border;
-$dark-border-input: $border-input;
-$dark-danger: $danger;
 
 @function alpha($color, $amount) {
   @return color-mix(in srgb, #{$color} #{math.percentage($amount)}, transparent);
@@ -63,7 +55,6 @@ $sticker-border-width: 2.5px;
 $sticker-border: $sticker-border-width solid $line;
 $sticker-shadow-sm: 0 2px 0 $line;
 $sticker-shadow: 0 3px 0 $line;
-$sticker-shadow-lg: 0 4px 0 $line;
 
 // A sticker: outlined, with a hard shadow it lifts off on hover and sinks onto when pressed
 @mixin sticker($shadow: 3px, $radius: $radius-lg) {
@@ -128,7 +119,6 @@ $space-6: 24px;
 $space-8: 32px;
 $space-10: 40px;
 $space-12: 48px;
-$space-16: 64px;
 
 // Border Radius
 $radius-sm: 10px;
@@ -138,12 +128,8 @@ $radius-xl: 24px;
 $radius-full: 9999px;
 
 // Shadows
-$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
 $shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 $shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
-$shadow-primary: 0 4px 12px rgba(255, 217, 61, 0.4);
-$shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.12);
 
 // Typography
 $font-family: 'Nunito Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -175,29 +161,21 @@ $transition-spring-curve: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 $transition-spring: 400ms $transition-spring-curve;
 
 // Z-index layers
-$z-dropdown: 1000;
-$z-sticky: 1020;
 $z-fixed: 1030;
-$z-modal-backdrop: 1040;
 $z-modal: 1050;
 $z-popover: 1060;
-$z-tooltip: 1070;
 
 // Breakpoints
 $breakpoint-sm: 576px;
 $breakpoint-md: 768px;
 $breakpoint-lg: 1024px;
-$breakpoint-xl: 1200px;
 
 // Component specific
 $input-height: 2.75rem;
 $input-padding: 12px 16px;
 $button-height: 44px;
 $button-height-sm: 36px;
-$button-height-lg: 52px;
 $card-padding: $space-6;
-$navbar-height: 60px;
-$fab-size: 66px;
 // Where the rail and the logo stand on larger screens: right next to the centred column
 // and never closer than 32px to the edge of the screen. Half the screen, minus half the
 // column (320px), the rail (68px) and a gap (32px).
@@ -210,4 +188,3 @@ $emoji-size: 36px;
 $emoji-size-sm: 26px;
 $emoji-size-lg: 42px;
 $logo-size: 150px;
-$logo-size-sm: 75px;

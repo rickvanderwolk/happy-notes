@@ -26,10 +26,6 @@ img.logo {
     }
 }
 
-img.logo-sm {
-    max-width: $logo-size-sm;
-}
-
 @keyframes happy-bounce-app {
     0%, 100% {
         transform: translateY(0) scale(1);
@@ -45,20 +41,6 @@ img.logo-sm {
     }
     100% {
         transform: translateY(0) rotate(360deg) scale(1.15);
-    }
-}
-
-// Navbar logo with subtle hover effect
-.navbar-logo {
-    transition: transform $transition-spring;
-    cursor: pointer;
-
-    &:hover {
-        transform: rotate(8deg) scale(1.15);
-    }
-
-    &:active {
-        transform: rotate(0deg) scale(1);
     }
 }
 
@@ -860,38 +842,6 @@ p {
     }
 }
 
-// List group modernization
-.list-group {
-    display: flex;
-    flex-direction: column;
-    gap: $space-3;
-    padding: 0;
-    list-style: none;
-}
-
-.list-group-item {
-    color: $text-primary;
-    @include plain;
-    @include row-divider;
-    padding: $space-4;
-    font-weight: $font-weight-bold;
-    cursor: pointer;
-
-    &:hover {
-        border-color: $line-strong;
-    }
-
-    // Bootstrap squares off and overlaps neighbouring items; these stand on their own
-    & + & {
-        border-top-width: 1.5px;
-    }
-}
-
-a .list-group-item {
-    font-weight: $font-weight-normal;
-    text-decoration: none;
-}
-
 // App container
 #app {
     font-family: $font-family;
@@ -931,7 +881,6 @@ a .list-group-item {
         .stat-note,
         .stat-note-sub,
         .stat-note-strong,
-        .stats-section-title,
         .stats-subsection-title {
             text-align: left;
         }
@@ -971,18 +920,6 @@ a .list-group-item {
         color: $text-tertiary;
         transition: color $transition-fast;
     }
-
-    .list-group-item {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: $space-2;
-
-        &:hover .icon {
-            color: $text-primary;
-        }
-    }
 }
 
 // Links
@@ -996,50 +933,8 @@ a {
     }
 }
 
-.list-group a {
-    text-decoration: none;
-}
-
-// Table of Contents
-#toc-container {
-    padding: $space-6 $space-3 0 $space-3; // Add horizontal padding to match note content
-
-    ul {
-        padding: 0;
-        padding-left: $space-6;
-        list-style: none;
-
-        li {
-            margin-bottom: $space-2;
-
-            &:before {
-                content: "•";
-                color: $primary;
-                font-weight: bold;
-                display: inline-block;
-                width: 1em;
-                margin-left: -1em;
-            }
-        }
-    }
-
-    #toc a {
-        cursor: pointer;
-        text-decoration: none;
-        color: $text-primary;
-        font-weight: $font-weight-medium;
-        transition: color $transition-fast;
-
-        &:hover {
-            color: $text-primary;
-            text-decoration: underline;
-            text-decoration-thickness: 2px;
-        }
-    }
-}
-
 // Notification badge
-.notifiation-badge {
+.notification-badge {
     top: 5px !important;
     left: 26px !important;
     background: $secondary !important;

@@ -37,7 +37,7 @@ final class NoteSeeder extends Seeder
                 $note->uuid = $noteUuid;
                 $note->user_id = $user['id'];
                 $note->title = "Note {$i} - user {$user['id']}";
-                $note->body = "Dit is de body van note {$i}.";
+                $note->body = "This is the body of note {$i}.";
                 $note->emojis = $noteEmojis;
                 $note->progress = $progress;
                 $note->save();

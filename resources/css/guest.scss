@@ -160,10 +160,6 @@ img.logo {
     }
 }
 
-img.logo-sm {
-    max-width: $logo-size-sm;
-}
-
 @keyframes happy-bounce {
     0%, 100% {
         transform: translateY(0) scale(1);

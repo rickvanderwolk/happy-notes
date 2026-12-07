@@ -178,7 +178,7 @@ function getRouteUrl(routeName, params = {}) {
 
         return route;
     } else {
-        route = document.querySelector('meta[name="app-route-dashboard"]')?.getAttribute('content');
+        route = document.querySelector('meta[name="app-route-notes-show"]')?.getAttribute('content');
         if (route) {
             return route;
         } else {

@@ -46,7 +46,7 @@
     animation: none !important;
   }
 
-  :is(.btn, button, .emoji, .emoji-chip, .emoji-selector-item, .hover-lift, .hover-scale, .hover-scale-sm, .navbar-logo, .keyboard-key):is(:hover, :active),
+  :is(.btn, button, .emoji, .emoji-chip, .emoji-selector-item, .hover-scale, .hover-scale-sm, .keyboard-key):is(:hover, :active),
   :is(:hover, :active) :is(.icon, .emoji, .remove-badge) {
     transform: none !important;
   }
@@ -62,7 +62,6 @@
   .menu-item-modern,
   .account-card,
   .auth-card,
-  .list-group-item,
   .shortcut-item,
   .stat-chart {
     border-color: $text-primary !important;
@@ -78,7 +77,6 @@
   .stat-note-sub,
   .stat-chart-label,
   .stat-chart-count,
-  .result-count-text,
   .shortcut-context,
   .app-version-text,
   .version-text,
@@ -104,7 +102,6 @@
   .menu-item-modern,
   .account-card,
   .auth-card,
-  .list-group-item,
   .shortcut-item,
   .stat-chart {
     border-color: $text-primary !important;
@@ -120,7 +117,6 @@
   .stat-note-sub,
   .stat-chart-label,
   .stat-chart-count,
-  .result-count-text,
   .shortcut-context,
   .app-version-text,
   .version-text,

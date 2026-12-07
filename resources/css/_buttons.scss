@@ -35,9 +35,9 @@
 }
 
 // The filled and outlined variants are all stickers; they only differ in fill
-// The main buttons are yellow, green or red stickers
-.btn-primary, button[type="submit"]:not(.btn-secondary):not(.btn-danger):not(.btn-outline):not(.menu-item-modern),
-.btn-success,
+// The main buttons are yellow or red stickers
+.btn-primary,
+button[type="submit"]:not(.btn-secondary):not(.btn-danger):not(.btn-outline):not(.menu-item-modern),
 .btn-danger {
   @include sticker(3px, $radius-full);
   @include sticker-press(3px);
@@ -76,18 +76,6 @@
   }
 }
 
-// Success button (Green)
-.btn-success {
-  background: $success;
-  color: $on-primary;
-
-  &:hover:not(:disabled),
-  &:focus-visible {
-    background: $success;
-    color: $on-primary;
-  }
-}
-
 // Danger button (Red)
 .btn-danger {
   background: $danger-fill;
@@ -112,54 +100,9 @@
   }
 }
 
-// Link button
-.btn-link {
-  background: transparent;
-  color: $text-secondary;
-  border-color: transparent;
-  padding: $space-2 $space-3;
-  text-decoration: underline;
-
-  &:hover:not(:disabled) {
-    color: $text-primary;
-    background: transparent;
-    transform: none;
-  }
-}
-
-// Icon button
-.btn-icon {
-  padding: $space-3;
-  width: $button-height;
-  height: $button-height;
-  border-radius: $radius-full;
-
-  &.btn-icon-sm {
-    width: $button-height-sm;
-    height: $button-height-sm;
-    padding: $space-2;
-  }
-}
-
 // Button sizes
 .btn-sm {
   padding: $space-2 $space-4;
   font-size: $font-size-sm;
   min-height: $button-height-sm;
-}
-
-.btn-lg {
-  padding: $space-4 $space-8;
-  font-size: $font-size-lg;
-  min-height: $button-height-lg + 4px;
-
-  &:is(.btn-primary, .btn-success, .btn-danger) {
-    @include sticker(4px, $radius-full);
-    @include sticker-press(4px);
-  }
-}
-
-.btn-block {
-  display: flex;
-  width: 100%;
 }
