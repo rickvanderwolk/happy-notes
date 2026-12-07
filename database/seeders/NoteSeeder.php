@@ -26,7 +26,9 @@ final class NoteSeeder extends Seeder
                     $noteUuid = Str::uuid()->toString();
                 }
                 $noteEmojis = array_rand(array_flip($emojis), rand(2, 7));
-                $progress = rand(1, 7) <= 5 ? null : rand(1, 100);
+                // Every third note, so the first page of the list always holds a few
+                // progress bars for the e2e tests to find.
+                $progress = $i % 3 === 0 ? rand(1, 100) : null;
 
                 // user_id is no longer fillable, so it is set on the instance.
                 // The timestamps were explicitly set to now(), which is what Eloquent
