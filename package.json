@@ -33,7 +33,6 @@
         "@editorjs/list": "^2.0.4",
         "@editorjs/table": "^2.4.3",
         "@fontsource-variable/nunito": "^5.3.0",
-        "axios": "^1.11.0",
         "editorjs-undo": "^2.0.28"
     },
     "overrides": {

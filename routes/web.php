@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\CleanupController;
 use App\Http\Controllers\EmojiSuggestionController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\NoteController;
@@ -22,7 +21,7 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 
 Route::post('/email/verification-notification', function (Request $request) {
     $request->user()->sendEmailVerificationNotification();
-    return back()->with('message', 'Verificatiemail verzonden!');
+    return back()->with('status', 'verification-link-sent');
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 // Landing page - redirect to notes if logged in, show landing if not
@@ -81,6 +80,4 @@ Route::middleware($defaultAppMiddlewares)->group(function () {
     Route::post('/filter/emojis', [FilterController::class, 'storeEmojis'])->name('filter.emojis.store');
 
     Route::get('/user/export', [ProfileExportController::class, 'export'])->name('user.export.notes.create');
-
-    Route::get('/cleanup', [CleanupController::class, 'index'])->name('cleanup');
 });

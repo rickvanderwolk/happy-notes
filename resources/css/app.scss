@@ -1046,42 +1046,6 @@ a {
     border: 2px solid $line !important;
 }
 
-// Cleanup page
-.cleanup-list {
-    display: flex;
-    flex-direction: column;
-    gap: $space-3;
-}
-
-.cleanup-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $space-4 0;
-    @include plain;
-    @include row-divider;
-}
-
-.cleanup-emoji-info {
-    display: flex;
-    align-items: center;
-    gap: $space-3;
-
-    .emoji {
-        font-size: $emoji-size;
-    }
-
-    .cleanup-count {
-        color: $text-secondary;
-        font-size: $font-size-sm;
-    }
-}
-
-.cleanup-actions {
-    display: flex;
-    gap: $space-2;
-}
-
 // 1 April: the logo stands on its head, and still jumps up
 [data-logo-variant="april-fools"] :is(img.logo, .empty-state-logo, .rail-logo img) {
     --hop: -1;

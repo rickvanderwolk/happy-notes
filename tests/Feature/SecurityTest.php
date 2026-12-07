@@ -31,7 +31,6 @@ final class SecurityTest extends TestCase
             'menu' => ['/menu'],
             'insights' => ['/insights'],
             'shortcuts' => ['/shortcuts'],
-            'cleanup' => ['/cleanup'],
             'export' => ['/user/export'],
             'profile' => ['/user/profile'],
         ];
@@ -118,14 +117,19 @@ final class SecurityTest extends TestCase
 
     public function test_the_cypress_fixture_routes_do_not_exist_outside_local_and_testing(): void
     {
-        $this->app['env'] = 'production';
         $router = $this->app['router'];
-        $router->setRoutes(new RouteCollection());
-        $router->prefix('api')->middleware('api')->group(base_path('routes/api.php'));
+        $uris = function () use ($router) {
+            $router->setRoutes(new RouteCollection());
+            $router->prefix('api')->middleware('api')->group(base_path('routes/api.php'));
 
-        $uris = collect($router->getRoutes()->getRoutes())->map(fn ($route) => $route->uri());
-        $this->assertContains('api/user', $uris);
-        $this->assertEmpty($uris->filter(fn (string $uri) => str_starts_with($uri, 'api/test')));
+            return collect($router->getRoutes()->getRoutes())->map(fn ($route) => $route->uri());
+        };
+
+        $this->assertContains('api/test/reset-filters', $uris());
+
+        $this->app['env'] = 'production';
+
+        $this->assertEmpty($uris());
     }
 
     public function test_the_cypress_fixture_controller_refuses_to_run_outside_local_and_testing(): void

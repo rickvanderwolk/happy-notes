@@ -18,7 +18,6 @@ const userPages = [
     '/insights',
     '/shortcuts',
     '/about',
-    '/cleanup',
     '/user/profile',
 ];
 
