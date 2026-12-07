@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\CleanupController;
 use App\Http\Controllers\EmojiSuggestionController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\NoteController;
@@ -81,6 +80,4 @@ Route::middleware($defaultAppMiddlewares)->group(function () {
     Route::post('/filter/emojis', [FilterController::class, 'storeEmojis'])->name('filter.emojis.store');
 
     Route::get('/user/export', [ProfileExportController::class, 'export'])->name('user.export.notes.create');
-
-    Route::get('/cleanup', [CleanupController::class, 'index'])->name('cleanup');
 });

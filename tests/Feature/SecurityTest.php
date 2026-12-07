@@ -31,7 +31,6 @@ final class SecurityTest extends TestCase
             'menu' => ['/menu'],
             'insights' => ['/insights'],
             'shortcuts' => ['/shortcuts'],
-            'cleanup' => ['/cleanup'],
             'export' => ['/user/export'],
             'profile' => ['/user/profile'],
         ];
