@@ -11,10 +11,6 @@
   @media (max-width: $breakpoint-sm) {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  &.stats-grid--head {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 .stat-card {
@@ -47,14 +43,6 @@
 // Section wrapper
 .stats-section {
   margin-bottom: $space-8;
-}
-
-.stats-section-title {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-bold;
-  color: $text-primary;
-  margin-bottom: $space-4;
-  text-align: center;
 }
 
 // Smaller heading used inside toggle panels to separate stacked charts
@@ -132,25 +120,6 @@
 #period-month:checked ~ .stats-toggle-bar label[for="period-month"] {
   background: $primary;
   color: $on-primary;
-}
-
-// Timeframe badge: muted = all time, accent = recent / trending window
-.period-badge {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: $space-2;
-  padding: 2px 8px;
-  font-size: $font-size-xs;
-  font-weight: $font-weight-semibold;
-  line-height: 1.5;
-  border-radius: $radius-full;
-  background: $border;
-  color: $text-secondary;
-
-  &.period-badge--recent {
-    background: alpha($secondary, 0.25);
-    color: $text-primary;
-  }
 }
 
 .stat-note {

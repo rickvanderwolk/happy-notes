@@ -47,8 +47,7 @@ select,
     }
   }
 
-  &.success,
-  &.is-valid {
+  &.success {
     border-color: $success;
     padding-right: 40px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234CAF50'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
@@ -204,8 +203,7 @@ input[type="radio"] {
 }
 
 // Input error message
-.input-error,
-.invalid-feedback {
+.input-error {
   display: block;
   font-size: $font-size-sm;
   color: $danger;
@@ -217,14 +215,6 @@ input[type="radio"] {
   position: relative;
   display: flex;
   align-items: center;
-
-  .input-icon {
-    position: absolute;
-    left: $space-4;
-    color: $text-tertiary;
-    pointer-events: none;
-    z-index: 1;
-  }
 
   input {
     padding-left: 42px;

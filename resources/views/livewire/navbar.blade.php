@@ -13,9 +13,7 @@
 
                     // Determine close URL
                     $closeUrl = route('notes.show');
-                    if (Str::contains($currentRouteName, 'form.') && $uuidFromRoute) {
-                        $closeUrl = route('note.show', ['note' => $uuidFromRoute]);
-                    } elseif ($uuidFromRoute) {
+                    if ($uuidFromRoute) {
                         $closeUrl = route('notes.show') . "#note-{$uuidFromRoute}";
                     }
                 @endphp

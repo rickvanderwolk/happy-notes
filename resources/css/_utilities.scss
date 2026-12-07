@@ -3,58 +3,20 @@
 
 // Text utilities
 .text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-
-.font-normal { font-weight: $font-weight-normal; }
 .font-medium { font-weight: $font-weight-medium; }
 .font-semibold { font-weight: $font-weight-semibold; }
-.font-bold { font-weight: $font-weight-bold; }
-
-// Spacing utilities
-.mt-auto { margin-top: auto; }
-.mb-auto { margin-bottom: auto; }
 .mx-auto { margin-left: auto; margin-right: auto; }
 
 // Display utilities
 .d-flex { display: flex; }
-.d-inline-flex { display: inline-flex; }
-.d-block { display: block; }
 .d-inline-block { display: inline-block; }
-.d-none { display: none; }
-
-.flex-column { flex-direction: column; }
 .flex-row { flex-direction: row; }
-.justify-center { justify-content: center; }
 .justify-between { justify-content: space-between; }
 .justify-end { justify-content: flex-end; }
-.align-center { align-items: center; }
-.align-start { align-items: flex-start; }
 
 // Transitions
 .transition {
   transition: all $transition-base;
-}
-
-.transition-fast {
-  transition: all $transition-fast;
-}
-
-.transition-slow {
-  transition: all $transition-slow;
-}
-
-// Hover effects
-.hover-lift {
-  transition: transform $transition-base;
-
-  &:hover {
-    transform: translateY(-4px);
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
 }
 
 .hover-scale {
@@ -83,7 +45,6 @@
 
 // Cursor
 .cursor-pointer { cursor: pointer; }
-.cursor-not-allowed { cursor: not-allowed; }
 
 // For elements that used to be a div with an onclick and are now real links: keeps the
 // surrounding text styling instead of picking up the default anchor colour.
@@ -99,20 +60,13 @@
   }
 }
 
-// Overflow
-.overflow-hidden { overflow: hidden; }
-.overflow-auto { overflow: auto; }
-.overflow-scroll { overflow: scroll; }
-
 // Position
 .relative { position: relative; }
 .absolute { position: absolute; }
 .fixed { position: fixed; }
-.sticky { position: sticky; }
 
 // Width
 .w-full { width: 100%; }
-.w-auto { width: auto; }
 
 // Custom scrollbar
 .custom-scrollbar {
@@ -134,11 +88,6 @@
       background: $primary-dark;
     }
   }
-}
-
-// Smooth scroll
-html.smooth-scroll {
-  scroll-behavior: smooth;
 }
 
 // Section styling
@@ -283,24 +232,6 @@ h1.section-title + .section-description-text {
   margin: 0 0 $space-2;
   color: $text-secondary;
   font-size: 0.875rem;
-}
-
-// Result count indicator
-.result-count-indicator {
-  text-align: center;
-  padding: $space-3;
-  background: $background-alt;
-  border-radius: $radius-md;
-
-  .result-count-text {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-
-    strong {
-      color: $text-primary;
-      font-weight: $font-weight-semibold;
-    }
-  }
 }
 
 // App version text

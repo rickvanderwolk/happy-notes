@@ -5,26 +5,6 @@
   @include plain;
   padding: $card-padding;
   transition: all $transition-base;
-
-  &.card-hover {
-    cursor: pointer;
-
-    &:hover {
-      border-color: $text-tertiary;
-    }
-  }
-
-  &.card-sm {
-    padding: $space-4;
-  }
-
-  &.card-lg {
-    padding: $space-8;
-  }
-
-  &.card-flat {
-    background: transparent;
-  }
 }
 
 // Note card specific.
@@ -148,11 +128,6 @@
     text-align: center;
     color: $text-secondary;
     margin-bottom: $space-4;
-  }
-
-  .auth-divider {
-    margin: $space-6 0;
-    border-top: 2px solid $border;
   }
 }
 
@@ -290,9 +265,7 @@
 
 
   // Text alignment for description text
-  .max-w-xl,
-  .max-w-2xl,
-  .max-w-3xl {
+  .max-w-xl {
     text-align: left;
   }
 
@@ -304,23 +277,6 @@
 // Account section wrapper
 .account-section {
   margin-bottom: $space-8;
-
-  .account-section-header {
-    text-align: center;
-    margin-bottom: $space-6;
-
-    .account-section-title {
-      font-size: $font-size-2xl;
-      font-weight: $font-weight-bold;
-      color: $text-primary;
-      margin-bottom: $space-2;
-    }
-
-    .account-section-subtitle {
-      font-size: $font-size-sm;
-      color: $text-secondary;
-    }
-  }
 }
 
 // Browser session item

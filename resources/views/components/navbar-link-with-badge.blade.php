@@ -17,7 +17,7 @@
         {{ $slot }}
         @if($showBadge || $badgeShow)
             <span
-                class="position-absolute top-0 start-100 translate-middle p-1 bg-secondary border border-light rounded-circle notifiation-badge"
+                class="position-absolute top-0 start-100 translate-middle p-1 bg-secondary border border-light rounded-circle notification-badge"
                 @if($badgeShow)
                     x-show="{{ $badgeShow }}"
                     @style(['display: none' => !$showBadge])
