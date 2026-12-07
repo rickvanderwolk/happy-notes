@@ -1,4 +1,3 @@
-import './bootstrap';
 import { startCelebration } from './celebration';
 import { closeDialog, hasInput, isDialogOpen } from './dialog';
 

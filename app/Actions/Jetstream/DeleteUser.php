@@ -12,7 +12,6 @@ final class DeleteUser implements DeletesUsers
      */
     public function delete(User $user): void
     {
-        $user->deleteProfilePhoto();
         $user->tokens->each->delete();
         $user->delete();
     }
