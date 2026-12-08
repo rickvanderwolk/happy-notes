@@ -9,11 +9,16 @@ Cypress.Commands.add('login', (email, password) => {
 Cypress.Commands.add('selectFirstSelectableEmoji', () => {
     // The grid hides picked and suggested emojis client side. Suggestions change once the
     // suggestion data has loaded and 250ms after typing a title, which can hide the emoji
-    // about to be clicked, so wait for the picker to settle before picking one.
-    cy.document().then((doc) => {
-        if (doc.querySelector('[data-cy="emoji-suggestions"]')) {
-            cy.window().its('emojiSuggestionData').should('not.be.empty');
-        }
+    // about to be clicked, so wait for every picker on the page to settle before picking
+    // one. window.emojiSuggestionData says nothing here: the note list fills it for its
+    // own filter before a note picker has asked for anything.
+    cy.get('[data-cy="emoji-filter-emoji-selector"]').should(($grids) => {
+        const { Alpine } = $grids[0].ownerDocument.defaultView;
+        expect(Alpine, 'Alpine').to.exist;
+        $grids.each((index, grid) => {
+            const picker = Alpine.$data(grid);
+            expect(!picker.dataUrl || picker.dataLoaded, 'suggestion data loaded').to.be.true;
+        });
     });
     cy.wait(300);
     return cy.get('[data-cy="emoji-filter-emoji-selector"] span:visible')
