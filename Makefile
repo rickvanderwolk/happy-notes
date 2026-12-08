@@ -64,10 +64,13 @@ test:
 	npx cypress run
 
 docker-check:
-	@echo "🐳 Building and starting the Docker image..."
-	docker build -t happynotes:check .
-	docker run -d --rm --name happynotes-check -p 8089:80 happynotes:check
-	@for i in $$(seq 1 30); do \
+	@if ! command -v docker > /dev/null; then \
+		echo "⚠️  Docker not available, skipping the image check (CI still runs it)"; exit 0; \
+	fi; \
+	echo "🐳 Building and starting the Docker image..."; \
+	docker build -t happynotes:check . || exit 1; \
+	docker run -d --rm --name happynotes-check -p 8089:80 happynotes:check || exit 1; \
+	for i in $$(seq 1 30); do \
 		if curl -fs http://127.0.0.1:8089/up > /dev/null && curl -fs http://127.0.0.1:8089/login > /dev/null; then \
 			echo "✅ Docker image works"; docker stop happynotes-check > /dev/null; exit 0; \
 		fi; \
@@ -95,7 +98,7 @@ bump:
 	if [ "$$new" = "$$current" ]; then \
 		echo "ℹ️  Version already $$current, nothing to do."; \
 	else \
-		sed -i '' "s/\"version\": \"$$current\"/\"version\": \"$$new\"/" composer.json; \
+		sed -i.bak "s/\"version\": \"$$current\"/\"version\": \"$$new\"/" composer.json && rm composer.json.bak; \
 		echo "🔒 Refreshing composer.lock hash..."; \
 		composer update --lock --no-scripts --no-interaction; \
 		echo "📦 Version bumped: $$current → $$new"; \
@@ -115,10 +118,15 @@ checkup:
 	@echo "✅ All checks passed! Preparing commit..."
 	@$(MAKE) --no-print-directory bump VERSION=$(VERSION)
 	@new_version=$$($(MAKE) --no-print-directory version); \
+	message="Update dependencies + bump version to $$new_version"; \
 	git add composer.json composer.lock package-lock.json; \
-	echo "Update dependencies + bump version to $$new_version" | pbcopy; \
 	echo ""; \
 	echo "📋 Staged changes:"; \
 	git diff --cached --stat; \
 	echo ""; \
-	echo "✅ Ready! Open GitHub Desktop, paste (Cmd+V) commit message, and commit."
+	if command -v pbcopy > /dev/null; then \
+		echo "$$message" | pbcopy; \
+		echo "✅ Ready! Open GitHub Desktop, paste (Cmd+V) commit message, and commit."; \
+	else \
+		echo "✅ Ready! Commit message: $$message"; \
+	fi

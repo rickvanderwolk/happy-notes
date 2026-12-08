@@ -26,6 +26,12 @@ Cypress.on('window:before:load', (win) => {
     win.addEventListener('emoji-filter-changed', () => {
         lastFilterChange = Date.now();
     });
+
+    // EditorJS binds its listeners in idle callbacks, up to two seconds after it renders.
+    // A click or keystroke before that opens no toolbar and saves nothing. Safari has no
+    // idle callbacks and gets a timer from EditorJS itself, so this matches a real browser.
+    win.requestIdleCallback = (callback) => win.setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 50 }), 0);
+    win.cancelIdleCallback = (id) => win.clearTimeout(id);
 });
 
 // A filter change is saved after a 300ms debounce, and on pagehide with keepalive. A save
