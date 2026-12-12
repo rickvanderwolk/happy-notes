@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\TestController;
+use App\Http\Controllers\CspReportController;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/csp-report', CspReportController::class)
+    ->middleware('throttle:csp-report')
+    ->name('csp.report');
 
 /**
  * Fixture endpoint for the Cypress suite. It resets filters for *every* user, so it must
