@@ -16,7 +16,8 @@ class AboutPageTest extends TestCase
             ->get('/about')
             ->assertOk()
             ->assertSee((string) config('app.version'))
-            ->assertSee('https://github.com/rickvanderwolk/happynotes', false);
+            ->assertSee('https://github.com/rickvanderwolk/happynotes', false)
+            ->assertSee('href="' . route('profile.show') . '"', false);
     }
 
     public function test_the_official_instance_explains_it_is_the_hosted_version(): void
