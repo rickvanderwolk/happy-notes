@@ -17,7 +17,7 @@
 
         <section class="about-section">
             <h2 class="about-heading">Your notes are yours</h2>
-            <p>No ads, no tracking. You can export your notes anytime under Account.</p>
+            <p>No ads, no tracking. You can export your notes anytime under <a href="{{ route('profile.show') }}" data-no-navigate class="text-link">Account</a>.</p>
             @if (config('app.official_instance'))
                 <p>happynotes.cc is the free hosted version of HappyNotes, hosted in the Netherlands (EU). HappyNotes itself is open source, so you can also run your own copy: <a href="https://github.com/rickvanderwolk/happynotes" target="_blank" rel="noopener noreferrer" data-no-navigate class="text-link">see the code on GitHub</a>.</p>
             @else
