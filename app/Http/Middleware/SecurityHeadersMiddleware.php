@@ -64,6 +64,7 @@ final class SecurityHeadersMiddleware
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
+            'report-uri ' . route('csp.report', absolute: false),
         ]);
     }
 }

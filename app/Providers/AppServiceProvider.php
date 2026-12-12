@@ -32,6 +32,8 @@ final class AppServiceProvider extends ServiceProvider
     {
         Password::defaults(fn () => Password::min(12));
 
+        RateLimiter::for('csp-report', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
+
         View::composer(
             ['notes.partials.cards', 'notes.show', 'new', 'notes.form-title'],
             fn ($view) => $view->with('noteLang', NoteLanguageHelper::fromRequest(request()))

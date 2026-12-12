@@ -122,7 +122,9 @@ final class SecurityTest extends TestCase
             $router->setRoutes(new RouteCollection());
             $router->prefix('api')->middleware('api')->group(base_path('routes/api.php'));
 
-            return collect($router->getRoutes()->getRoutes())->map(fn ($route) => $route->uri());
+            return collect($router->getRoutes()->getRoutes())
+                ->map(fn ($route) => $route->uri())
+                ->filter(fn (string $uri) => str_starts_with($uri, 'api/test/'));
         };
 
         $this->assertContains('api/test/reset-filters', $uris());
