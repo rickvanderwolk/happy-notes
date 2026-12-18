@@ -7,6 +7,7 @@ import Delimiter from '@editorjs/delimiter'
 import Table from '@editorjs/table'
 import Undo from 'editorjs-undo'
 import { blocksToText, copyText } from './note-text'
+import { alertDialog } from './dialog'
 
 /**
  * This module is evaluated only once per browser session, because that is how ES modules
@@ -21,6 +22,93 @@ let attachedTo = null
 // The last saved body, so a copy can be answered right away; a copy event cannot wait for
 // the editor to save.
 let latestData = null
+
+const unsavedBodies = new Map()
+const retryDelaysMs = [2000, 5000, 15000]
+let retries = 0
+let retryTimer = null
+let warned = false
+
+const sessionExpired = Symbol('session expired')
+
+const warn = (message) => {
+    if (warned) {
+        return
+    }
+    warned = true
+    alertDialog(message)
+}
+
+const saveFailed = (error) => {
+    if (error === sessionExpired) {
+        warn('You are logged out, so your latest changes were not saved. Copy them before you log in again.')
+        return
+    }
+
+    if (retries < retryDelaysMs.length) {
+        clearTimeout(retryTimer)
+        retryTimer = setTimeout(flushUnsavedBodies, retryDelaysMs[retries++])
+        return
+    }
+
+    warn('Your latest changes could not be saved. Keep this page open: they are saved as soon as the connection is back.')
+}
+
+const sendBody = (url, body) => fetch(url, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        // Asks the controller for JSON instead of a redirect to the note page,
+        // which the browser would otherwise follow and download on every save.
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    },
+    body: JSON.stringify({ body })
+}).then((response) => {
+    if (response.status === 401 || response.status === 419) {
+        throw sessionExpired
+    }
+    if (!response.ok) {
+        throw new Error(`Saving failed with status ${response.status}`)
+    }
+    return response.json()
+})
+
+function flushUnsavedBodies() {
+    clearTimeout(retryTimer)
+
+    unsavedBodies.forEach((body, url) => {
+        sendBody(url, body)
+            .then((data) => {
+                if (unsavedBodies.get(url) === body) {
+                    unsavedBodies.delete(url)
+                }
+                if (unsavedBodies.size === 0) {
+                    retries = 0
+                    warned = false
+                }
+                if (attachedTo?.dataset.saveBodyUrl === url) {
+                    window.dispatchEvent(new CustomEvent('note-progress-updated', {
+                        detail: { progress: data.progress }
+                    }))
+                }
+            })
+            .catch(saveFailed)
+    })
+}
+
+const saveBody = (url, body) => {
+    unsavedBodies.set(url, body)
+    retries = 0
+    flushUnsavedBodies()
+}
+
+window.addEventListener('online', () => {
+    if (unsavedBodies.size > 0) {
+        retries = 0
+        flushUnsavedBodies()
+    }
+})
 
 const copyIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 
@@ -122,24 +210,7 @@ const buildEditor = (container, placeholder) => {
     const autoSave = () => {
         editor.save().then((outputData) => {
             latestData = outputData
-            fetch(saveBodyUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    // Asks the controller for JSON instead of a redirect to the note page,
-                    // which the browser would otherwise follow and download on every save.
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({ body: outputData })
-            })
-                .then((response) => response.ok ? response.json() : null)
-                .then((data) => {
-                    if (!data) return
-                    window.dispatchEvent(new CustomEvent('note-progress-updated', {
-                        detail: { progress: data.progress }
-                    }))
-                })
+            saveBody(saveBodyUrl, outputData)
         })
     }
 
