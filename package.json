@@ -2,7 +2,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "RAYON_NUM_THREADS=1 ROLLDOWN_WORKER_THREADS=1 ROLLDOWN_MAX_BLOCKING_THREADS=1 vite build",
         "dev": "vite",
         "lint": "eslint . && stylelint \"resources/css/**/*.scss\"",
         "visual:before": "cypress run --browser chrome --config-file cypress.visual.config.js --config screenshotsFolder=storage/visual/before",
