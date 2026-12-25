@@ -30,7 +30,7 @@ final class CreateNewUser implements CreatesNewUsers
                 'email' => __('Too many accounts created from this address. Please try again later.'),
             ]);
         }
-        RateLimiter::hit($key, 3600);
+        RateLimiter::increment($key, 3600);
 
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
