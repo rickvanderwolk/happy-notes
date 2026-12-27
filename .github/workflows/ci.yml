@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_call:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -238,10 +239,14 @@ jobs:
   # stays open for review. Private repositories cannot require status checks on a free account,
   # so all apps wait for the jobs like this instead of relying on a ruleset. After the merge the
   # release workflow starts right away, so a security update does not wait for its daily run.
+  # audit.yml starts this workflow on its own audit-fix/ branches; those merge the same way, but
+  # only when the branch still holds the commit that was tested.
   automerge:
-    name: Merge Dependabot minor and patch updates
+    name: Merge Dependabot minor and patch updates and audit fixes
     needs: [analyse, phpunit, cypress, build]
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]')
+      || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/audit-fix/'))
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -251,13 +256,15 @@ jobs:
     steps:
       - name: Read update type
         id: metadata
+        if: github.event_name == 'pull_request'
         uses: dependabot/fetch-metadata@v3
 
       - name: Merge
         if: steps.metadata.outputs.update-type != 'version-update:semver-major'
         run: |
-          gh pr merge --squash "$PR_URL"
+          gh pr merge --squash --match-head-commit "$HEAD_SHA" --repo "$GITHUB_REPOSITORY" "$PR"
           gh workflow run release.yml --ref main --repo "$GITHUB_REPOSITORY"
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR: ${{ github.event.pull_request.html_url || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

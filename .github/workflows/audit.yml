@@ -2,15 +2,30 @@ name: audit
 
 # New advisories are published every day, also for dependencies that did not change, so
 # this checks the locked versions daily instead of only on a push.
+# When something is found, only the affected packages are updated, within the version ranges of
+# composer.json and package.json, and put in a pull request. ci.yml is started by hand on that
+# branch, because a pull request made with GITHUB_TOKEN does not start it, and merges when green.
+# The run fails when an advisory is left without a fix or an earlier fix is still open.
+# Needs the repository setting "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: audit
+
+permissions:
+  contents: read
+
 jobs:
   audit:
     name: Security audit
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout
@@ -20,10 +35,71 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, bcmath, intl
           coverage: none
 
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
       - name: Composer audit (production dependencies)
+        id: composer
+        continue-on-error: true
         run: composer audit --locked --no-dev
 
       - name: npm audit (all dependencies, the server installs them to build)
+        id: npm
+        continue-on-error: true
         run: npm audit
+
+      - name: Stop when an earlier fix is still open
+        if: steps.composer.outcome == 'failure' || steps.npm.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          open=$(gh pr list --state open --limit 100 --json url,headRefName --jq '.[] | select(.headRefName | startswith("audit-fix/")) | .url')
+          if [ -n "$open" ]; then
+            echo "::error::An earlier audit fix is still open: $open"
+            exit 1
+          fi
+
+      - name: Update the affected Composer packages
+        if: steps.composer.outcome == 'failure'
+        run: |
+          composer audit --locked --no-dev --format=json > "$RUNNER_TEMP/audit.json" || true
+          mapfile -t packages < <(jq -r '.advisories | if type == "object" then keys[] else empty end' "$RUNNER_TEMP/audit.json")
+          if [ "${#packages[@]}" -gt 0 ]; then
+            composer update "${packages[@]}" --with-all-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          fi
+
+      - name: Update the affected npm packages
+        if: steps.npm.outcome == 'failure'
+        run: npm audit fix --package-lock-only --ignore-scripts || true
+
+      - name: Open a pull request and start CI on it
+        if: steps.composer.outcome == 'failure' || steps.npm.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "No update within the current version ranges."
+            exit 0
+          fi
+          branch="audit-fix/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -am "Update dependencies with security advisories"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Update dependencies with security advisories" \
+            --body "Made by the daily audit: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Merges by itself once CI is green."
+          gh workflow run ci.yml --ref "$branch"
+
+      - name: Check that nothing is left
+        if: steps.composer.outcome == 'failure' || steps.npm.outcome == 'failure'
+        run: |
+          status=0
+          composer audit --locked --no-dev || status=1
+          npm audit || status=1
+          exit $status
