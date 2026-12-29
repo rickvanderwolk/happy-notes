@@ -67,11 +67,12 @@ jobs:
           npm ci
           npm run lint
 
+      # Low and medium advisories do not block a merge: audit.yml lets their fixes wait a few days.
       - name: Composer audit (production dependencies)
-        run: composer audit --no-dev
+        run: composer audit --no-dev --ignore-severity=low --ignore-severity=medium
 
       - name: npm audit (all dependencies, the server installs them to build)
-        run: npm audit
+        run: npm audit --audit-level=high
 
   phpunit:
     name: PHP ${{ matrix.php }}
