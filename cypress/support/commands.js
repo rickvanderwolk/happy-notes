@@ -1,9 +1,12 @@
-Cypress.Commands.add('login', (email, password) => {
+// Waits until the login is done: opening the next page while it is still running cancels it,
+// which ends up on the login page again.
+Cypress.Commands.add('login', (email, password, { succeeds = true } = {}) => {
     cy.log('Wait between tests to prevent 429 - Too Many Requests (rate limiting)')
     cy.visit('/login');
     cy.get('[name="email"]').type(email);
     cy.get('[name="password"]').type(password);
     cy.get('button[type="submit"]').click();
+    if (succeeds) cy.location('pathname').should('eq', '/notes');
 });
 
 Cypress.Commands.add('selectFirstSelectableEmoji', () => {
