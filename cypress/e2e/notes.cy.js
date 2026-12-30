@@ -140,6 +140,43 @@ describe("Notes Tests", () => {
         cy.get('.cdx-list > .cdx-list__item').should('have.length', 2).last().should('contain.text', 'two');
     });
 
+    it("Keeps every item when a list is converted to a checklist and back", () => {
+        const title = `Convert note - ${Date.now()}`;
+        const convertTo = (name) => {
+            cy.get('.ce-toolbar__settings-btn').click();
+            cy.contains('.ce-popover-item', 'Convert to').click();
+            cy.get('.ce-popover--nested').contains('.ce-popover-item', name).click();
+        };
+        const shouldHaveItems = (selector, expected) => cy.get(selector)
+            .should(($items) => expect([...$items].map((item) => item.textContent)).to.deep.eq(expected));
+
+        cy.get('[data-cy="create-new-note"]').click();
+        cy.get('[data-cy="new-note-title"]').type(title);
+        cy.selectFirstSelectableEmoji();
+        cy.get('[data-cy="save-new-note"]').click();
+        cy.contains('[data-cy="note-list-item"]', title).click();
+
+        cy.get('[data-cy="note-body"] [contenteditable="true"]').first().click();
+        cy.get('.ce-toolbar__plus').click();
+        cy.contains('.ce-popover-item', 'Unordered List').click();
+        cy.focused().type('one.{enter}two{enter}  nested{enter}four');
+
+        cy.get('.cdx-list__item-content').first().click();
+        convertTo('Checklist');
+        shouldHaveItems('.cdx-checklist__item-text', ['one.', 'two', 'nested', 'four']);
+
+        cy.get('.cdx-checklist__item-text').first().click();
+        convertTo('Ordered List');
+        shouldHaveItems('.cdx-list-ordered > .cdx-list__item > .cdx-list__item-content', ['one.', 'two', 'nested', 'four']);
+
+        cy.get('.cdx-list__item-content').first().click();
+        convertTo('Text');
+        cy.get('.cdx-list').should('not.exist');
+        cy.get('.ce-paragraph').first().should(($text) => {
+            expect($text[0].innerText).to.eq('one. two nested four');
+        });
+    });
+
     it("Copies the whole note or a single block as readable text", () => {
         const title = `Copy note - ${Date.now()}`;
         const copiedText = () => cy.get('@clipboardWrite')
