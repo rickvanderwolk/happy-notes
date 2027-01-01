@@ -1,11 +1,10 @@
 import EditorJS from '@editorjs/editorjs'
 import Header from '@editorjs/header'
-import Checklist from '@editorjs/checklist'
-import List from '@editorjs/list'
 import Code from '@editorjs/code'
 import Delimiter from '@editorjs/delimiter'
 import Table from '@editorjs/table'
 import Undo from 'editorjs-undo'
+import { Checklist, List } from './convertible-lists'
 import { blocksToText, copyText } from './note-text'
 import { alertDialog } from './dialog'
 
